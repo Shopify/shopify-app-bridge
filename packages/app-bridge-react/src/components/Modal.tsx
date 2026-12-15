@@ -10,6 +10,13 @@ import {
 import ReactDOM from 'react-dom';
 import type {UIModalAttributes} from '@shopify/app-bridge-types';
 
+import {
+  isElementDefined,
+  whenElementDefined,
+} from '../utils/whenElementDefined';
+
+const TAG_NAME = 'ui-modal';
+
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
@@ -94,11 +101,13 @@ export const Modal = forwardRef(function InternalModal(
 
   useEffect(() => {
     if (!modal) return;
-    if (open) {
-      modal.show();
-    } else {
-      modal.hide();
-    }
+    return whenElementDefined(TAG_NAME, () => {
+      if (open) {
+        modal.show();
+      } else {
+        modal.hide();
+      }
+    });
   }, [modal, open]);
 
   useEffect(() => {
@@ -120,7 +129,7 @@ export const Modal = forwardRef(function InternalModal(
   useEffect(() => {
     if (!modal) return;
     return () => {
-      modal.hide();
+      if (isElementDefined(TAG_NAME)) modal.hide();
     };
   }, [modal]);
 

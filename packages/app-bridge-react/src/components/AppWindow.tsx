@@ -7,6 +7,13 @@ import {
 } from 'react';
 import type {SAppWindowAttributes} from '@shopify/app-bridge-types';
 
+import {
+  isElementDefined,
+  whenElementDefined,
+} from '../utils/whenElementDefined';
+
+const TAG_NAME = 's-app-window';
+
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
@@ -63,11 +70,13 @@ export const AppWindow = forwardRef(function InternalAppWindow(
 
   useEffect(() => {
     if (!appWindow) return;
-    if (open) {
-      appWindow.show();
-    } else {
-      appWindow.hide();
-    }
+    return whenElementDefined(TAG_NAME, () => {
+      if (open) {
+        appWindow.show();
+      } else {
+        appWindow.hide();
+      }
+    });
   }, [appWindow, open]);
 
   useEffect(() => {
@@ -89,7 +98,7 @@ export const AppWindow = forwardRef(function InternalAppWindow(
   useEffect(() => {
     if (!appWindow) return;
     return () => {
-      appWindow.hide();
+      if (isElementDefined(TAG_NAME)) appWindow.hide();
     };
   }, [appWindow]);
 
