@@ -8,6 +8,13 @@ import {
 } from 'react';
 import type {UISaveBarAttributes} from '@shopify/app-bridge-types';
 
+import {
+  isElementDefined,
+  whenElementDefined,
+} from '../utils/whenElementDefined';
+
+const TAG_NAME = 'ui-save-bar';
+
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
@@ -64,11 +71,13 @@ export const SaveBar = forwardRef(function InternalSaveBar(
 
   useEffect(() => {
     if (!saveBar) return;
-    if (open) {
-      saveBar.show();
-    } else {
-      saveBar.hide();
-    }
+    return whenElementDefined(TAG_NAME, () => {
+      if (open) {
+        saveBar.show();
+      } else {
+        saveBar.hide();
+      }
+    });
   }, [saveBar, open]);
 
   useEffect(() => {
@@ -90,7 +99,7 @@ export const SaveBar = forwardRef(function InternalSaveBar(
   useEffect(() => {
     if (!saveBar) return;
     return () => {
-      saveBar.hide();
+      if (isElementDefined(TAG_NAME)) saveBar.hide();
     };
   }, [saveBar]);
 

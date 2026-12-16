@@ -11,6 +11,10 @@ export function whenElementDefined(
   tagName: string,
   callback: () => void,
 ): () => void {
+  if (typeof customElements === 'undefined') {
+    return () => {};
+  }
+
   if (customElements.get(tagName)) {
     callback();
     return () => {};
@@ -33,5 +37,8 @@ export function whenElementDefined(
  * Whether App Bridge has defined the custom element `tagName`.
  */
 export function isElementDefined(tagName: string) {
-  return customElements.get(tagName) !== undefined;
+  return (
+    typeof customElements !== 'undefined' &&
+    customElements.get(tagName) !== undefined
+  );
 }

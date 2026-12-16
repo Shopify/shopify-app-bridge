@@ -57,6 +57,7 @@ export const Modal = forwardRef(function InternalModal(
   forwardedRef: ForwardedRef<UIModalElement>,
 ) {
   const [modal, setModal] = useState<UIModalElement | null>();
+  const [isDefined, setIsDefined] = useState(() => isElementDefined(TAG_NAME));
 
   const refCallback = useCallback(
     (modal: UIModalElement | null) => {
@@ -100,15 +101,20 @@ export const Modal = forwardRef(function InternalModal(
       : null;
 
   useEffect(() => {
-    if (!modal) return;
+    if (isDefined) return;
     return whenElementDefined(TAG_NAME, () => {
-      if (open) {
-        modal.show();
-      } else {
-        modal.hide();
-      }
+      setIsDefined(true);
     });
-  }, [modal, open]);
+  }, [isDefined]);
+
+  useEffect(() => {
+    if (!modal || !isDefined) return;
+    if (open) {
+      modal.show();
+    } else {
+      modal.hide();
+    }
+  }, [modal, open, isDefined]);
 
   useEffect(() => {
     if (!modal || !onShow) return;
