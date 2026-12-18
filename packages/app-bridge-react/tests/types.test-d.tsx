@@ -36,7 +36,6 @@ export const appWindowWithUnknownAttribute = (
   // @ts-expect-error Unknown attributes should not be accepted.
   <s-app-window src="/x" unknownAttribute />
 );
-// @ts-expect-error `src` is required.
 export const appWindowWithoutSrc = <s-app-window />;
 
 const wrongRef = createRef<{notAnAppBridgeElement: true}>();
@@ -64,7 +63,6 @@ export const appWindowComponent = (
     ref={createRef<SAppWindowElement>()}
   />
 );
-// @ts-expect-error `src` is required.
 export const appWindowComponentWithoutSrc = <AppWindow id="bulk-editor" />;
 export const appWindowComponentWithWrongRef = (
   // @ts-expect-error The ref should point to a SAppWindowElement.

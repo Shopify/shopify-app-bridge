@@ -10,6 +10,13 @@ import {
 import ReactDOM from 'react-dom';
 import type {UIModalAttributes} from '@shopify/app-bridge-types';
 
+import {
+  isElementDefined,
+  whenElementDefined,
+} from '../utils/whenElementDefined';
+
+const TAG_NAME = 'ui-modal';
+
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
@@ -50,6 +57,7 @@ export const Modal = forwardRef(function InternalModal(
   forwardedRef: ForwardedRef<UIModalElement>,
 ) {
   const [modal, setModal] = useState<UIModalElement | null>();
+  const [isDefined, setIsDefined] = useState(() => isElementDefined(TAG_NAME));
 
   const refCallback = useCallback(
     (modal: UIModalElement | null) => {
@@ -93,13 +101,20 @@ export const Modal = forwardRef(function InternalModal(
       : null;
 
   useEffect(() => {
-    if (!modal) return;
+    if (isDefined) return;
+    return whenElementDefined(TAG_NAME, () => {
+      setIsDefined(true);
+    });
+  }, [isDefined]);
+
+  useEffect(() => {
+    if (!modal || !isDefined) return;
     if (open) {
       modal.show();
     } else {
       modal.hide();
     }
-  }, [modal, open]);
+  }, [modal, open, isDefined]);
 
   useEffect(() => {
     if (!modal || !onShow) return;
@@ -120,7 +135,7 @@ export const Modal = forwardRef(function InternalModal(
   useEffect(() => {
     if (!modal) return;
     return () => {
-      modal.hide();
+      if (isElementDefined(TAG_NAME)) modal.hide();
     };
   }, [modal]);
 
